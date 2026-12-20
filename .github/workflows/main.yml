@@ -14,7 +14,14 @@ jobs:
       - name: Find the Gradle project folder
         id: find
         run: |
-          f=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n1)
+          f=$(find . -name settings.gradle.kts -not -path './.git/*' | sort | head -n1)
+          if [ -z "$f" ]; then
+            f=$(find . -name settings.gradle -not -path './.git/*' | sort | head -n1)
+          fi
+          if [ -z "$f" ]; then
+            echo "No Gradle settings file found" >&2
+            exit 1
+          fi
           echo "Found: $f"
           echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
 
@@ -25,7 +32,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.1.0
+          gradle-version: 8.11.1
 
       - name: Build debug APK
         working-directory: ${{ steps.find.outputs.dir }}
